@@ -1,0 +1,68 @@
+# Flutter/Dart
+/build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+
+# Android
+/android/app/build/
+/android/build/
+/android/.gradle/
+/android/key.properties
+/android/local.properties
+/android/gradlew
+/android/gradlew.bat
+
+# iOS
+/ios/Pods/
+/ios/Flutter/App.framework
+/ios/Flutter/Flutter.framework
+/ios/.symlinks/
+/ios/Runner.xcworkspace/
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/ephemeral/
+
+# IDE specific
+.idea/
+.vscode/
+*.iml
+
+# Sensitive files
+*.pem
+*.p12
+*.cer
+.env*
+!*.env.example
+secrets.json
+credentials.json
+/android/app/google-services.json
+/ios/Runner/GoogleService-Info.plist
+
+# Build artifacts
+*.apk
+*.aab
+*.app
+*.ipa
+dist/
+
+# Logs and temp files
+logs/
+*.log
+.DS_Store
+.history
+.cache
+tmp/
+temp/
+*.swp
+*~
+
+# Test artifacts
+/coverage/
+.test-results/
+junit.xml
+
+# User-specific
+.metadata
+.lock
+screenshots/
