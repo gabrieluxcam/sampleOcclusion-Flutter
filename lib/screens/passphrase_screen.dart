@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_uxcam/flutter_uxcam.dart';
+import '../utils/uxcam_debug_logger.dart';
 
 class PassphraseScreen extends StatefulWidget {
   const PassphraseScreen({super.key});
@@ -21,6 +22,12 @@ class _PassphraseScreenState extends State<PassphraseScreen>
   @override
   void initState() {
     super.initState();
+    
+    UXCamDebugLogger.logSecurityEvent(
+      'Passphrase screen initialized',
+      details: 'Ultra-sensitive crypto wallet seed phrase screen loaded',
+    );
+    
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 500),
       vsync: this,
@@ -28,10 +35,19 @@ class _PassphraseScreenState extends State<PassphraseScreen>
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
+
+    // Apply screen-level security - blur handled by UXCam configuration
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      UXCamDebugLogger.logOcclusion('Screen Blur', 'Security Tab (Passphrase Screen)');
+    });
   }
 
   @override
   void dispose() {
+    UXCamDebugLogger.logSecurityEvent(
+      'Passphrase screen disposed', 
+      details: 'User exited ultra-sensitive crypto wallet seed phrase screen'
+    );
     _animationController.dispose();
     super.dispose();
   }
@@ -43,15 +59,28 @@ class _PassphraseScreenState extends State<PassphraseScreen>
 
     if (_isPassphraseVisible) {
       _animationController.forward();
-      // FlutterUxcam.tagScreenName("Security - Passphrase Revealed");
+      // Cancel current session when passphrase is revealed for security
+      FlutterUxcam.cancelCurrentSession();
+      UXCamDebugLogger.logSecurityEvent(
+        'PASSPHRASE REVEALED', 
+        details: 'Session canceled for security - ultra-sensitive seed phrase exposed'
+      );
+      UXCamDebugLogger.logSessionEvent(
+        'Session Canceled', 
+        reason: 'Passphrase visibility triggered security protocol'
+      );
     } else {
       _animationController.reverse();
-      // FlutterUxcam.tagScreenName("Security - Passphrase Hidden");
+      UXCamDebugLogger.logSecurityEvent('PASSPHRASE HIDDEN');
     }
   }
 
   void _copyPassphrase() {
     Clipboard.setData(ClipboardData(text: _passphrase));
+    UXCamDebugLogger.logSecurityEvent(
+      'PASSPHRASE COPIED', 
+      details: 'Ultra-sensitive seed phrase copied to system clipboard'
+    );
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Passphrase copied to clipboard!'),

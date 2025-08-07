@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_uxcam/flutter_uxcam.dart';
+import '../utils/uxcam_debug_logger.dart';
 
 class PortfolioScreen extends StatefulWidget {
   const PortfolioScreen({super.key});
@@ -11,6 +12,10 @@ class PortfolioScreen extends StatefulWidget {
 class _PortfolioScreenState extends State<PortfolioScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  
+  // Keys for sensitive portfolio data - prepared for future widget-level occlusion
+  static final GlobalKey _totalValueKey = GlobalKey();
+  static final GlobalKey _totalChangeKey = GlobalKey();
 
   final List<Map<String, dynamic>> _holdings = [
     {
@@ -92,16 +97,32 @@ class _PortfolioScreenState extends State<PortfolioScreen>
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(_handleTabChange);
     
-    // Tag initial portfolio sub-tab
+    // Tag initial portfolio sub-tab and occlude sensitive data
     WidgetsBinding.instance.addPostFrameCallback((_) {
       FlutterUxcam.tagScreenName("Portfolio - Holdings");
+      UXCamDebugLogger.logScreenNavigation("Portfolio - Holdings");
+      UXCamDebugLogger.logOcclusion('Financial Data', 'Portfolio values, holdings, and transaction amounts');
+      _occludeSensitiveElements();
     });
+  }
+
+  void _occludeSensitiveElements() {
+    // Note: Widget-level occlusion methods are not available in current Flutter UXCam version
+    // Sensitive text fields are automatically protected via occludeAllTextFields(true) in main.dart
+    // The keys are prepared for future use when widget-level occlusion becomes available
   }
 
   void _handleTabChange() {
     if (_tabController.indexIsChanging) {
       final tabNames = ['Portfolio - Holdings', 'Portfolio - Transactions'];
-      FlutterUxcam.tagScreenName(tabNames[_tabController.index]);
+      final newTabName = tabNames[_tabController.index];
+      FlutterUxcam.tagScreenName(newTabName);
+      
+      UXCamDebugLogger.logEvent('PORTFOLIO_TAB_CHANGE', 'Portfolio sub-tab switched', data: {
+        'New Tab': newTabName,
+        'Tab Index': _tabController.index,
+        'Contains Sensitive Data': 'Financial portfolio values and transaction history',
+      });
     }
   }
 
@@ -160,12 +181,15 @@ class _PortfolioScreenState extends State<PortfolioScreen>
                   style: TextStyle(color: Colors.white70, fontSize: 14),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  '\$${totalValue.toStringAsFixed(2)}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
+                OccludeWrapper(
+                  child: Text(
+                    '\$${totalValue.toStringAsFixed(2)}',
+                    key: _totalValueKey, // Occlude total portfolio value
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -191,12 +215,15 @@ class _PortfolioScreenState extends State<PortfolioScreen>
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      '(\$${totalChange >= 0 ? '+' : ''}${totalChange.toStringAsFixed(2)})',
-                      style: TextStyle(
-                        color:
-                            totalChangePercent >= 0 ? Colors.green : Colors.red,
-                        fontSize: 14,
+                    OccludeWrapper(
+                      child: Text(
+                        '(\$${totalChange >= 0 ? '+' : ''}${totalChange.toStringAsFixed(2)})',
+                        key: _totalChangeKey, // Occlude total portfolio change
+                        style: TextStyle(
+                          color:
+                              totalChangePercent >= 0 ? Colors.green : Colors.red,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ],
@@ -272,12 +299,14 @@ class _PortfolioScreenState extends State<PortfolioScreen>
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      '\$${holding['value'].toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                    OccludeWrapper(
+                      child: Text(
+                        '\$${holding['value'].toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
                       ),
                     ),
                     Row(
@@ -387,19 +416,23 @@ class _PortfolioScreenState extends State<PortfolioScreen>
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      transaction['amount'],
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                    OccludeWrapper(
+                      child: Text(
+                        transaction['amount'],
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
-                    Text(
-                      transaction['value'],
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
+                    OccludeWrapper(
+                      child: Text(
+                        transaction['value'],
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ],

@@ -4,11 +4,17 @@ import 'dashboard_screen.dart';
 import 'passphrase_screen.dart';
 import 'portfolio_screen.dart';
 import 'settings_screen.dart';
+import '../utils/uxcam_debug_logger.dart';
 
 // Create a global screen tagger to avoid the IndexedStack issue
 class ScreenTagger {
-  static void tagScreen(String screenName) {
+  static void tagScreen(String screenName, {int? tabIndex}) {
     FlutterUxcam.tagScreenName(screenName);
+    if (tabIndex != null) {
+      UXCamDebugLogger.logTabNavigation(screenName, tabIndex);
+    } else {
+      UXCamDebugLogger.logScreenNavigation(screenName);
+    }
   }
 }
 
@@ -32,18 +38,36 @@ class _MainAppState extends State<MainApp> {
   @override
   void initState() {
     super.initState();
+    UXCamDebugLogger.logEvent('TAB_INIT', 'MainApp initialized with tabs', data: {
+      'Initial Tab': _screenNames[_currentIndex],
+      'Total Tabs': _screenNames.length,
+    });
+    
     // Tag initial tab after route observer
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ScreenTagger.tagScreen(_screenNames[_currentIndex]);
+      ScreenTagger.tagScreen(_screenNames[_currentIndex], tabIndex: _currentIndex);
     });
   }
 
   void _onTabTapped(int index) {
     if (_currentIndex != index) {  // Only tag if actually changing tabs
+      final previousTab = _screenNames[_currentIndex];
+      final newTab = _screenNames[index];
+      
+      UXCamDebugLogger.logEvent('TAB_CHANGE', 'User switched tabs', data: {
+        'From': '$previousTab (Index: $_currentIndex)',
+        'To': '$newTab (Index: $index)',
+      });
+      
       setState(() {
         _currentIndex = index;
       });
-      ScreenTagger.tagScreen(_screenNames[index]);
+      ScreenTagger.tagScreen(_screenNames[index], tabIndex: index);
+      
+      // Special logging for Security tab
+      if (index == 1) { // Security tab index
+        UXCamDebugLogger.logSecurityEvent('Security tab accessed', details: 'User entered passphrase screen');
+      }
     }
   }
 

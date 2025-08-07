@@ -1,7 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_uxcam/flutter_uxcam.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
+  
+  // Keys for sensitive data elements - prepared for future widget-level occlusion
+  static final GlobalKey _percentageGainKey = GlobalKey();
+  static final GlobalKey _btcBalanceKey = GlobalKey();
+  static final GlobalKey _btcValueKey = GlobalKey();
+  static final GlobalKey _ethBalanceKey = GlobalKey();
+  static final GlobalKey _ethValueKey = GlobalKey();
+  static final GlobalKey _usdcBalanceKey = GlobalKey();
+  static final GlobalKey _usdcValueKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
@@ -73,12 +83,15 @@ class DashboardScreen extends StatelessWidget {
                       children: [
                         const Icon(Icons.trending_up, color: Colors.white),
                         const SizedBox(width: 8),
-                        const Text(
-                          '+12.5%',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                        OccludeWrapper(
+                          child: Text(
+                            '+12.5%',
+                            key: _percentageGainKey, // Occlude percentage gains
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         const Text(
@@ -168,6 +181,8 @@ class DashboardScreen extends StatelessWidget {
                 Colors.orange,
                 '+5.2%',
                 true,
+                _btcBalanceKey,
+                _btcValueKey,
               ),
               const SizedBox(height: 12),
               _buildBalanceCard(
@@ -179,6 +194,8 @@ class DashboardScreen extends StatelessWidget {
                 const Color(0xFF627EEA),
                 '-2.1%',
                 false,
+                _ethBalanceKey,
+                _ethValueKey,
               ),
               const SizedBox(height: 12),
               _buildBalanceCard(
@@ -190,6 +207,8 @@ class DashboardScreen extends StatelessWidget {
                 const Color(0xFF2775CA),
                 '0.0%',
                 null,
+                _usdcBalanceKey,
+                _usdcValueKey,
               ),
             ],
           ),
@@ -245,6 +264,8 @@ class DashboardScreen extends StatelessWidget {
     Color iconColor,
     String change,
     bool? isPositive,
+    GlobalKey? amountKey,
+    GlobalKey? valueKey,
   ) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -276,9 +297,12 @@ class DashboardScreen extends StatelessWidget {
                     fontSize: 16,
                   ),
                 ),
-                Text(
-                  '$amount $symbol',
-                  style: const TextStyle(color: Colors.white70, fontSize: 14),
+                OccludeWrapper(
+                  child: Text(
+                    '$amount $symbol',
+                    key: amountKey, // Occlude crypto amounts
+                    style: const TextStyle(color: Colors.white70, fontSize: 14),
+                  ),
                 ),
               ],
             ),
@@ -286,12 +310,15 @@ class DashboardScreen extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                value,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+              OccludeWrapper(
+                child: Text(
+                  value,
+                  key: valueKey, // Occlude dollar values
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                 ),
               ),
               if (isPositive != null)
