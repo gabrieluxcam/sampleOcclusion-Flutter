@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_uxcam/flutter_uxcam.dart';
 
 class PortfolioScreen extends StatefulWidget {
   const PortfolioScreen({super.key});
@@ -89,6 +90,19 @@ class _PortfolioScreenState extends State<PortfolioScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(_handleTabChange);
+    
+    // Tag initial portfolio sub-tab
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      FlutterUxcam.tagScreenName("Portfolio - Holdings");
+    });
+  }
+
+  void _handleTabChange() {
+    if (_tabController.indexIsChanging) {
+      final tabNames = ['Portfolio - Holdings', 'Portfolio - Transactions'];
+      FlutterUxcam.tagScreenName(tabNames[_tabController.index]);
+    }
   }
 
   @override

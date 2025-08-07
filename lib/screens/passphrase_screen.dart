@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_uxcam/flutter_uxcam.dart';
 
 class PassphraseScreen extends StatefulWidget {
   const PassphraseScreen({super.key});
@@ -42,8 +43,10 @@ class _PassphraseScreenState extends State<PassphraseScreen>
 
     if (_isPassphraseVisible) {
       _animationController.forward();
+      // FlutterUxcam.tagScreenName("Security - Passphrase Revealed");
     } else {
       _animationController.reverse();
+      // FlutterUxcam.tagScreenName("Security - Passphrase Hidden");
     }
   }
 

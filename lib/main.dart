@@ -1,9 +1,51 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_app.dart';
+import 'package:flutter_uxcam/flutter_uxcam.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: ".env");
+
+  FlutterUxcam.optIntoSchematicRecordings();
+  FlutterUxConfig config = FlutterUxConfig(
+    userAppKey: dotenv.env['UXCAM_APP_KEY'] ?? '',
+    enableAutomaticScreenNameTagging: false,
+    enableIntegrationLogging: true,
+  );
+  FlutterUxcam.startWithConfiguration(config);
+  
+  // Tag initial screen immediately
+  FlutterUxcam.tagScreenName("Login Screen");
+  
   runApp(const CryptoCardApp());
+}
+
+class UXCamRouteObserver extends RouteObserver<PageRoute<dynamic>> {
+  void _tagScreen(String screenName) {
+    FlutterUxcam.tagScreenName(screenName);
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPush(route, previousRoute);
+    if (route.settings.name == '/login') {
+      _tagScreen("Login Screen");
+    } else if (route.settings.name == '/main') {
+      // Don't tag here - let MainApp handle initial tab tagging to avoid race condition
+    }
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+    if (newRoute?.settings.name == '/login') {
+      _tagScreen("Login Screen");
+    } else if (newRoute?.settings.name == '/main') {
+      // Don't tag here - let MainApp handle initial tab tagging to avoid race condition
+    }
+  }
 }
 
 class CryptoCardApp extends StatelessWidget {
@@ -57,6 +99,7 @@ class CryptoCardApp extends StatelessWidget {
           bodyMedium: TextStyle(color: Colors.white70),
         ),
       ),
+      navigatorObservers: [UXCamRouteObserver()],
       initialRoute: '/login',
       routes: {
         '/login': (context) => const LoginScreen(),
